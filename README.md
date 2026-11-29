@@ -151,10 +151,14 @@ Notebooks `08`, `09`, and `11` call Gemini, but their responses are cached in `d
 
 A `GOOGLE_API_KEY` in a `.env` file is only required if you want to regenerate an LLM response after deleting its corresponding cache file.
 
-Notebook `11` also requires the Chroma vector store created by notebook `03`:
+Notebook `11` also requires the Chroma vector store created by notebook `03` (`data/chroma_db/`).
 
-```text
-data/chroma_db/
+Check the report against the output contract, and run the tests, from the repo root:
+
+```bash
+python contract/validate_report.py data/report.json
+python -m pytest tests -v
+```
 
 ---
 
