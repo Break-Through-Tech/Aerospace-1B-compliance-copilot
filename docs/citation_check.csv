@@ -1,0 +1,21 @@
+sample_id,requirement_id,issue_code,document,section,verdict,reason,reviewer
+1,SFMC-REQ-035,SAFETY_INTERACTION,NASA-HDBK-2203-5.09,§3.2.1.4,supports,"Clause says operator overrides of software functions need at least two independent operator actions, the exact safeguard the issue says is missing.",PENDING
+2,SFMC-REQ-041,UNDEFINED_TERM,NASA-HDBK-2203-5.09,§3.2.1.9,partly,"Right topic (fault detection and recovery should be defined and testable), but it says nothing about defining which faults count as recoverable.",PENDING
+3,SFMC-REQ-005,SCOPE_AMBIGUITY,NASA-HDBK-2203-5.09,§3.2.1.5,partly,Says control requirements should define responses to inputs and faults; supports the off-nominal concern only loosely.,PENDING
+4,SFMC-REQ-030,UNDEFINED_TERM,NASA-HDBK-2203-5.09,§3.2.1.9,partly,"Fault management topic matches, but the clause doesn't address defining fault categories such as 'critical'.",PENDING
+5,SFMC-REQ-049,UNDEFINED_TERM,NASA-HDBK-2203-5.09,§3.2.1.7,partly,"I/O validation is related, but the security clause (§3.2.1.8: authentication, authorization) would support this better.",PENDING
+6,SFMC-REQ-048,UNDEFINED_TERM,NASA-HDBK-2203-5.09,§3.2.1,supports,Says requirements must be clear and unambiguous and lists authentication and authorization as a functional requirement type.,PENDING
+7,SFMC-REQ-038,SCOPE_AMBIGUITY,NASA-HDBK-2203-5.09,§3.2.1.2,supports,Says each requirement should be correlated to the defined states and modes; 'normal operation' is not one of them.,PENDING
+8,SFMC-REQ-031,ALLOCATION_UNCLEAR,NASA-HDBK-2203-5.09,§3.2.1,partly,"Says functional requirements describe what the software must do, but nothing says a 'pilot shall' subject is a defect.",PENDING
+9,SFMC-REQ-048,UNDEFINED_TERM,NASA-HDBK-2203-5.09,§7.1,supports,Says requirements should specify security mechanisms including authentication and access control.,PENDING
+10,SFMC-REQ-033,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§3.2.1,supports,Says each requirement should be specific and testable with defined success criteria; 'safest' has none.,PENDING
+11,SFMC-REQ-025,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§3.2.1.8,supports,"Gives concrete encryption examples (AES-256, TLS), showing what 'securely encrypted' lacks.",PENDING
+12,SFMC-REQ-026,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§3.2.1.5,partly,"Says control requirements are often quantifiable, but doesn't say monitoring needs a stated rate.",PENDING
+13,SFMC-REQ-006,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§3.2.2.1,supports,Says to define measurable benchmarks and acceptable thresholds; 'reasonably close' has none.,PENDING
+14,SFMC-REQ-018,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§7.1,supports,"Says to avoid vague terms and use specific, measurable criteria.",PENDING
+15,SFMC-REQ-052,UNDEFINED_TERM,NASA-HDBK-2203-5.09,§3.2.3.6,supports,"Says communication interfaces should define protocols, data formats, and timing.",PENDING
+16,SFMC-REQ-035,SCOPE_AMBIGUITY,NASA-HDBK-2203-5.09,§3.2.1.2,supports,Says requirements should be correlated to states and modes; the override's scope across modes is not stated.,PENDING
+17,SFMC-REQ-006,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§3.2.1,supports,Says each requirement should be testable with defined success criteria.,PENDING
+18,SFMC-REQ-032,UNDEFINED_TERM,NASA-HDBK-2203-5.09,§7.1,supports,Says every requirement should have a single interpretation; 'nonessential functions' does not.,PENDING
+19,SFMC-REQ-050,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§7.1,supports,Says to avoid vague terms and specify security mechanisms; 'state-of-the-art' is neither.,PENDING
+20,SFMC-REQ-016,VAGUE_CRITERION,NASA-HDBK-2203-5.09,§3.2.1.5,supports,Says control requirements are defined with measurable metrics; 'extremely accurate' has none.,PENDING

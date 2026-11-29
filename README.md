@@ -55,11 +55,14 @@ pip install -r requirements.txt
 | `notebooks/09_complete_full_report.ipynb` | Adds relationships, document findings, and SWE coverage to `data/report.json`, making it a `FULL_SRS` run. Run after 08 |
 | `notebooks/11_tool_calling_agent.ipynb` | Tool-calling agent (`retrieve_clause`, `check_requirement`, `log_gap`) → `data/report_agent.json`. Needs `data/chroma_db/` from notebook 03 and `GOOGLE_API_KEY` |
 | `notebooks/12_evaluate_baseline_rag_agent.ipynb` | Scores the keyword baseline, RAG, and agent against the answer key → `data/evaluation_results.csv`, `data/evaluation_by_requirement.csv`. No API key needed |
+| `notebooks/13_final_evaluation.ipynb` | Final evaluation: scores the other report sections, groups errors by cause, checks a sample of citations, saves charts → `docs/evaluation_report.md`, `docs/figures/`. Run after 12 |
 | `notebooks/review_tools.py` | Shared by 08 and 11: the draft format, prompt rules, and citation filling |
 | `notebooks/report_schema.py` | Pydantic models for `report.json`, matching the output contract |
 | `tests/` | Tests for `report_schema.py`; run `python -m pytest tests -v` from the repo root |
 | `contract/` | Mark's output contract, JSON schema, sample report, and `validate_report.py` |
 | `data/benchmark/` | Mark's benchmark inputs and calibration examples |
+| `docs/evaluation_report.md` | Evaluation report (contract §4): results by scope, error analysis, citation check, limitations |
+| `docs/citation_check.csv` | Reviewer's check of 20 sampled citations against the clause text |
 | `docs/manual_clause_spotcheck.csv` | Spot-check of 20 extracted clauses against NASA's source |
 | `docs/sprint-weeks-1-2/` | Weeks 1–2 manual review of the SRS, plus the sprint instructions |
 
