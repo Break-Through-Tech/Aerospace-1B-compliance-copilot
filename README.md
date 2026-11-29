@@ -133,6 +133,30 @@ The project data is primarily text-based and is stored or processed in formats i
 
 ---
 
+## Reproduce the Results
+
+1. **Run the notebooks in number order (01 → 12).** Each one builds on the files the earlier ones write to `data/`.
+
+2. **No API key needed for a fresh clone.** Notebooks 08, 09 and 11 call Gemini, but their answers are cached in `data/llm_cache/`, so they rerun from the cache. You only need `GOOGLE_API_KEY` in `.env` to regenerate an answer after deleting its cache file.
+
+3. **Notebook 11 needs `data/chroma_db/`.** Notebook 03 creates it, so run 03 first.
+
+4. **Check the report against the contract:**
+
+   ```bash
+   python contract/validate_report.py data/report.json
+   ```
+
+5. **Run the tests:**
+
+   ```bash
+   python -m pytest tests -v
+   ```
+
+   The tests check the real `data/report.json`. If a prompt changes or an LLM re-run changes an answer, a test fails.
+
+---
+
 ## 🚀 **Next Steps**
 
 **You might consider addressing the following (as applicable):**
