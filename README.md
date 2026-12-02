@@ -1,32 +1,26 @@
-# Aerospace 1B
+# Aerospace 1B: Compliance Copilot
 ---
 
 ### 👥 **Team Members**
 
-
-| Name             | GitHub Handle | Contribution                                                             |
-|------------------|---------------|--------------------------------------------------------------------------|
-| Sonya Popov      | @sophie2126   | Data exploration, visualization, overall project coordination            |
-| Victor Silva     | @VSilva0806   | Data collection, exploratory data analysis (EDA), dataset documentation  |
-| Nima Sherpa      | @SoulNims     | Data preprocessing, feature engineering, data validation                 |
-| Erick Jacomes    | @EJacomes     | Model selection, hyperparameter tuning, model training and optimization  |
-| Max Hu           | @maxwellhu9   | Model evaluation, performance analysis, results interpretation           |
-| Lauren Nunez     | @laurn156     | Model evaluation, performance analysis, results interpretation           |
+| Name             | GitHub Handle | Contribution |
+|------------------|---------------|--------------|
+| Max Hu           | @maxwellhu9   | Answer key (06), LLM report generation (08), tool-calling agent (11), final evaluation (13), fixes to clause extraction and embeddings, task planning |
+| Sonya Popov      | @sofia-popov  | Clause annotation script, clause retrieval (07), Markdown report and regression tests (10), project coordination |
+| Lauren Nunez     | @laurn156     | Addressable-clause filter (02), Pydantic report schema and tests, full-SRS report sections (09) |
+| Nima Sherpa      | @SoulNims     | Keyword baseline (04), baseline vs. RAG vs. agent evaluation (12) |
+| Victor Silva     | @VSilva0806   | Source collection and clause extraction (01), Chroma vector store (03) |
+| Erick Jacomes    | @EJacomes     | SRS parsing (05), README and data card |
 
 ---
 
 ## 🎯 **Project Highlights**
 
-**Example:**
-
-- AI-Powered Compliance Auditing: Automates first-pass review of software requirements against NASA engineering standards.
-- Progressive AI Architecture: Evolves from a traditional rule/keyword-based baseline → deterministic RAG pipeline → tool-calling LLM agent.
-- Grounded Decisions: Every compliance verdict is tied to a specific NASA NPR 7150.2 clause to reduce unsupported or hallucinated judgments.
-- Structured Compliance Classification: Categorizes requirements as Meets, Partial, or Gap and produces machine-readable results.
-- Agentic Workflow: Uses specialized tools such as retrieve_clause, check_requirement, and log_gap to orchestrate the auditing process.
-- Automated Audit Reports: Generates structured JSON and Markdown gap reports identifying potential compliance issues.
-- Benchmark-Driven Evaluation: Measures precision, recall, and citation groundedness against a human-labeled ground-truth dataset.
-- Real-World Applicability: Designed around aerospace compliance, with an architecture that could potentially generalize to other regulated domains such as MedTech and FinTech GRC.
+- Built a pipeline that reviews the 54 requirements in a software requirements specification (SRS) against NASA NPR 7150.2D and the NASA Software Engineering Handbook (topic 5.09), and writes the results in our advisor's `report.json` format.
+- Compared three approaches: a keyword baseline with no LLM, a retrieval-augmented generation (RAG) pipeline, and a tool-calling agent (`retrieve_clause`, `check_requirement`, `log_gap`).
+- On the 16 holdout requirements in our answer key, both LLM systems flagged every requirement the key marks as needing review (recall 1.00). Their errors were false positives.
+- Every citation comes from a clause ID the model selected, so all citations refer to an existing NASA clause. A manual check of 20 sampled citations found 14 that support the claim, 6 that are on topic but don't address the specific issue, and none unrelated.
+- The tool reviews the written requirements. It does not check whether software meets them, and every flag still needs review by an engineer.
 
 ---
 
@@ -37,6 +31,18 @@ git clone https://github.com/Break-Through-Tech/Aerospace-1B-compliance-copilot.
 cd Aerospace-1B-compliance-copilot
 pip install -r requirements.txt
 ```
+
+Open the notebooks in VS Code, Jupyter (`pip install notebook`), or Google Colab. No API key is needed to rerun the project: the Gemini responses are cached in `data/llm_cache/` (see [Reproduce the Results](#-reproduce-the-results)).
+
+**Google Colab:** in a new notebook, run
+
+```python
+!git clone https://github.com/Break-Through-Tech/Aerospace-1B-compliance-copilot.git
+%cd Aerospace-1B-compliance-copilot
+!pip install -r requirements.txt
+```
+
+then open any notebook from the `notebooks/` folder. Each notebook finds the repo root by looking for `data/`, so it works from any folder inside the repo.
 
 | Path | What's there |
 |---|---|
@@ -51,16 +57,18 @@ pip install -r requirements.txt
 | `notebooks/05_finalize_filtering_dataframe.ipynb` | Parses the SRS → `data/srs_requirements.csv`, `data/requirement_clause_pairs.csv` |
 | `notebooks/06_build_answer_key.ipynb` | Expected answers for evaluation → `data/answer_key.csv` |
 | `notebooks/07_retrieve_relevant_clauses.ipynb` | Top 5 clauses per requirement → `data/rag_retrievals.csv` |
-| `notebooks/08_generate_report.ipynb` | LLM (Gemini) verdict for each requirement → `data/report.json`, checked with `validate_report.py`. Needs `GOOGLE_API_KEY` in a `.env` file |
+| `notebooks/08_generate_report.ipynb` | LLM (Gemini) result for each requirement → `data/report.json`, checked with `validate_report.py` |
 | `notebooks/09_complete_full_report.ipynb` | Adds relationships, document findings, and SWE coverage to `data/report.json`, making it a `FULL_SRS` run. Run after 08 |
-| `notebooks/11_tool_calling_agent.ipynb` | Tool-calling agent (`retrieve_clause`, `check_requirement`, `log_gap`) → `data/report_agent.json`. Needs `data/chroma_db/` from notebook 03 and `GOOGLE_API_KEY` |
-| `notebooks/12_evaluate_baseline_rag_agent.ipynb` | Scores the keyword baseline, RAG, and agent against the answer key → `data/evaluation_results.csv`, `data/evaluation_by_requirement.csv`. No API key needed |
+| `notebooks/10_generate_markdown_report.ipynb` | Readable version of the report → `data/report.md` |
+| `notebooks/11_tool_calling_agent.ipynb` | Tool-calling agent (`retrieve_clause`, `check_requirement`, `log_gap`) → `data/report_agent.json`. Needs `data/chroma_db/` from notebook 03 |
+| `notebooks/12_evaluate_baseline_rag_agent.ipynb` | Scores the keyword baseline, RAG, and agent against the answer key → `data/evaluation_results.csv`, `data/evaluation_by_requirement.csv` |
 | `notebooks/13_final_evaluation.ipynb` | Final evaluation: scores the other report sections, groups errors by cause, checks a sample of citations, saves charts → `docs/evaluation_report.md`, `docs/figures/`. Run after 12 |
 | `notebooks/review_tools.py` | Shared by 08 and 11: the draft format, prompt rules, and citation filling |
 | `notebooks/report_schema.py` | Pydantic models for `report.json`, matching the output contract |
-| `tests/` | Tests for `report_schema.py`; run `python -m pytest tests -v` from the repo root |
-| `contract/` | Mark's output contract, JSON schema, sample report, and `validate_report.py` |
-| `data/benchmark/` | Mark's benchmark inputs and calibration examples |
+| `tests/` | Schema tests and regression tests on the real report; run `python -m pytest tests -v` from the repo root |
+| `contract/` | Our advisor's output contract, JSON schema, sample report, and `validate_report.py` |
+| `data/benchmark/` | Our advisor's benchmark inputs and calibration examples |
+| `docs/data_card.md` | How the data was collected, filtered, and labelled |
 | `docs/evaluation_report.md` | Evaluation report (contract §4): results by scope, error analysis, citation check, limitations |
 | `docs/citation_check.csv` | Reviewer's check of 20 sampled citations against the clause text |
 | `docs/manual_clause_spotcheck.csv` | Spot-check of 20 extracted clauses against NASA's source |
@@ -70,85 +78,118 @@ pip install -r requirements.txt
 
 ## 🏗️ **Project Overview**
 
-**Description:**
+This project is part of the **Break Through Tech AI Program's AI Studio**, where student teams work on applied AI problems with an industry advisor. Our Challenge Advisor works at NASA, and the project is built around NASA's public software engineering standards.
 
-- How this project is connected to the Break Through Tech AI Program
-- Your AI Studio host company and the project objective and scope
-- The real-world significance of the problem and the potential impact of your work
+Before software is built for a NASA mission, its requirements are written down in a software requirements specification (SRS) and reviewed against NASA's standards. Review is mostly manual: someone has to read each requirement, find the relevant guidance, and decide whether the requirement is clear and testable enough. That takes time from a small group of experienced engineers.
 
-This project is part of the **Break Through Tech AI Program's AI Studio**, where student teams apply machine learning and AI techniques to real-world industry problems. Our project focuses on developing an AI-powered **Compliance Copilot** for software engineering requirements.
+We built a system that does a first-pass review of an SRS. For each requirement, it retrieves the most relevant clauses from NPR 7150.2D and the SWE Handbook, labels the requirement `ACCEPTABLE`, `NEEDS_REVIEW` or `UNDETERMINED`, names the issue, quotes the text that caused the flag, and cites the NASA clause behind it. The output follows the JSON contract our advisor gave us. We developed it in three stages: a keyword baseline with no LLM, a RAG pipeline, and a tool-calling agent.
 
-The objective of the project is to create a system that can evaluate software requirements against established engineering compliance standards. We are using **NASA NPR 7150.2**, a software engineering requirements standard, as the primary compliance standard. The project will progress from an initial non-LLM baseline to a Retrieval-Augmented Generation (RAG) system and eventually a tool-calling LLM agent capable of retrieving relevant clauses, checking individual requirements, identifying compliance gaps, and generating structured audit reports.
-
-Compliance review is especially important in safety-critical and highly regulated industries such as aerospace, medical technology, and financial infrastructure. Requirements may need to be manually reviewed against extensive engineering standards, making the process time-consuming and dependent on domain experts. The Compliance Copilot aims to support this process by providing a faster and more structured first-pass review while grounding its conclusions in specific clauses from the relevant standard. This could help engineers identify potential compliance gaps earlier and make the review process more efficient and transparent.
-
+The system reviews written requirements only. It can point out that a requirement is vague or uses an undefined term, but it cannot tell whether the software that implements the requirement is correct.
 
 ---
 
 ## 📊 **Data Exploration**
 
-**You might consider describing the following (as applicable):**
-
-* The dataset(s) used: origin, format, size, type of data
-* Data exploration and preprocessing approaches
-* Insights from your Exploratory Data Analysis (EDA)
-* Challenges and assumptions when working with the dataset(s)
-
 ### Datasets
 
-The project uses several sources related to NASA software engineering requirements:
+| Dataset | Source | Format | Size |
+|---|---|---|---|
+| NASA NPR 7150.2D, *Software Engineering Requirements* | NASA NODIS | PDF | 247 extracted clauses |
+| NASA Software Engineering Handbook (NASA-HDBK-2203), topic 5.09 *SRS* | swehb.nasa.gov | Saved HTML | 62 extracted clauses |
+| Starhawk Mission Computer SRS | Provided with the challenge | Markdown (about 12 KB) | 54 numbered requirements |
+| Benchmark and calibration examples | Our Challenge Advisor | CSV | 37 cases, 11 with published answers |
 
-* **NASA NPR 7150.2D – Software Engineering Requirements:** The primary compliance standard used by the project. It contains numbered and structured software engineering requirements that serve as the reference for evaluating software requirements.
-* **NASA Software Engineering and Assurance Handbook:** Provides additional guidance and context for interpreting software engineering requirements.
-* **Synthetic Software Requirements (SRS) Dataset:** A collection of software requirements used as inputs for the compliance auditing system. The dataset includes examples designed to represent both compliant requirements and requirements containing potential compliance gaps.
+The Starhawk SRS describes the mission computer of a fictional spacecraft and was written with defects seeded on purpose, such as vague criteria ("reasonably close"), undefined terms ("friendly spacecraft"), and placeholder responses ("take appropriate corrective action"). See [`docs/data_card.md`](docs/data_card.md) for how each dataset was built and labelled.
 
-The project data is primarily text-based and is stored or processed in formats including **PDF, plain text, CSV, and JSON**. The overall dataset is relatively small and can be processed using standard Python tools and Google Colab.
+### Preprocessing
 
+1. **Clause extraction (01).** We split both NASA documents into 309 clauses, each with a section number, a SWE ID where there is one, and a type: 130 requirements, 62 guidance, 62 explanatory, 55 notes.
+2. **Filtering (02).** Most clauses describe project processes, such as holding code reviews or tracking changes, which can't be assessed from a requirements document. We kept the 62 clauses an SRS can be checked against: 52 Handbook guidance clauses and 10 from the NPR (6 requirements, 3 notes, 1 explanatory).
+3. **SRS parsing (05).** We parsed the 54 numbered requirements into `data/srs_requirements.csv` with their IDs, titles, and sections.
+4. **Answer key (06).** We wrote expected answers for 68 cases: all 54 requirements plus 3 requirement pairs, 5 document-level checks, and 6 SWE coverage summaries, following the benchmark's format.
 
-**Potential visualizations to include:**
+### Findings from exploration
 
-* Plots, charts, heatmaps, feature visualizations, sample dataset images
+- **Most of the standard isn't checkable from an SRS.** Only 62 of 309 clauses apply, and only 6 of the NPR's 130 requirements.
+- **Long clauses were invisible to search.** The embedding model (all-MiniLM-L6-v2) reads only the first 256 tokens, and 36 of the 62 clauses are longer. Splitting clauses into pieces of at most 200 tokens raised retrieval of text late in a clause from 20 to 32 of 35 test queries.
+- **Similarity search matches topic, not defect.** A requirement about weapons retrieves weapons-related safety clauses, not the general guidance about avoiding undefined terms. That's why the RAG pipeline always adds three general writing guidelines to the retrieved clauses.
+- **Defects are a minority.** In our answer key, 22 of 54 requirements need review and 32 are acceptable. The most common issues are vague criteria (9) and undefined terms (8).
 
 ---
 
 ## 🧠 **Model Development**
 
-**You might consider describing the following (as applicable):**
+There is no model training in this project. The work is in retrieval, prompting, output validation, and evaluation.
 
-* Model(s) used (e.g., CNN with transfer learning, regression models)
-* Feature selection and Hyperparameter tuning strategies
-* Training setup (e.g., % of data for training/validation, evaluation metric, baseline performance)
+| System | How it works | LLM calls per requirement |
+|---|---|---|
+| Keyword baseline (04) | TF-IDF retrieves the 3 most similar clauses; keyword rules from our manual review flag vague terms such as "quickly" or "appropriate" | 0 |
+| RAG pipeline (07, 08, 09) | Chroma retrieves the top 5 clauses for the requirement, plus 3 general writing guidelines; Gemini returns a structured result | 1 |
+| Tool-calling agent (11) | Gemini decides what to search for with `retrieve_clause`, checks its draft with `check_requirement`, and saves it with `log_gap` | about 4.5 on average |
 
+**Design choices**
+
+- **LLM decides, code formats.** Gemini (`gemini-3.5-flash` through LangChain, with structured output) returns a label, issue code, supporting quotes, and the IDs of the clauses it relied on. Our code fills in each NASA citation from the clause ID, so citations can't refer to a clause that doesn't exist.
+- **Validation and retries.** Pydantic models in `report_schema.py` check every result: quotes must appear in the SRS, citations must be among the 62 clauses, and an `ACCEPTABLE` result can't list issues. A failed check is sent back to the model, up to 3 attempts.
+- **Caching.** Every Gemini response is saved in `data/llm_cache/`, so reruns are free and reproducible, and the prompt version is part of the cache path so old and new answers are never mixed.
+- **Evaluation splits.** The benchmark has 7 requirement-level calibration cases with published answers and 16 holdout requirements. We wrote the prompt rules in general terms and didn't tune them on the holdout cases.
 
 ---
 
 ## 📈 **Results & Key Findings**
 
-**You might consider describing the following (as applicable):**
+Full details: [`docs/evaluation_report.md`](docs/evaluation_report.md).
 
-* Performance metrics (e.g., Accuracy, F1 score, RMSE)
-* How your model performed
-* Insights from evaluating model fairness
+**Requirement reviews, 16 holdout requirements**
 
-**Potential visualizations to include:**
+| System | Matches the key | Precision | Recall | Missed |
+|---|---|---|---|---|
+| Keyword baseline | 15 of 16 | 1.00 | 0.88 | 1 |
+| RAG pipeline | 15 of 16 | 0.89 | 1.00 | 0 |
+| Tool-calling agent | 13 of 16 | 0.73 | 1.00 | 0 |
 
-* Confusion matrix, precision-recall curve, feature importance plot, prediction distribution, outputs from fairness or explainability tools
+Precision and recall are for the `NEEDS_REVIEW` label. All three systems matched our advisor's 7 calibration verdicts. Across all 54 requirements, RAG matched the key on 46 and the agent on 45.
+
+![Scorecard](docs/figures/scorecard.png)
+
+**Other report sections (RAG only).** Relationships matched the key on 2 of 3, document findings on 4 of 5, and SWE coverage on 5 of 6.
+
+**Key findings**
+
+- **The LLM systems' errors were false positives.** The most common cause was asking for implementation detail, such as flagging REQ-052 for not defining a network protocol that would normally be specified in an interface document. Some undefined-term flags are debatable, since terms like "automatic defense" really aren't defined in the SRS.
+- **The keyword baseline missed requirements with no keyword to match**, such as REQ-038 ("normal operation" isn't a defined mode).
+- **RAG performed slightly better than the agent.** The one-requirement difference is within run-to-run variation, and the agent used about 4.5 times the model calls. The full SRS fits in the prompt, so extra searching adds little, and the agent's queries tended to confirm the issue it already suspected.
+- **Citations exist and are mostly relevant.** In the 20 sampled citations, 14 support the claim and 6 are on topic but don't address the specific issue.
+
+![Errors by cause](docs/figures/errors_by_reason.png)
+
+These results are measured against our own answer key (except the 7 calibration answers), on a small test set, from a single run of each system.
 
 ---
 
 ## 🚀 **Next Steps**
 
-**You might consider addressing the following (as applicable):**
+**Limitations**
 
-* What are some of the limitations of your model?
-* What would you do differently with more time/resources?
-* What additional datasets or techniques would you explore?
+- The system reviews written requirements, not the software implementation.
+- The answer key is ours, except for our advisor's calibration answers.
+- Each system ran once, and LLM outputs can vary between runs.
+- The holdout set is small (16 requirements), so one case changes a score noticeably.
+- Every flag still needs review by an engineer.
+
+**With more time, we would:**
+
+- Have our advisor grade the holdout cases.
+- Add a stricter rule or a second check before flagging, to reduce false positives.
+- Run each requirement several times and take the majority label.
+- Test the agent on larger documents and on conflicts between requirements, where searching should matter more.
+- Try the pipeline on a real SRS and on another standard.
 
 ---
 
 ## 🔄 Reproduce the Results
 
-To reproduce the project results, run the notebooks in numerical order from `01` through `12`.
+To reproduce the project results, run the notebooks in numerical order from `01` through `13`.
 
 Notebooks `08`, `09`, and `11` call Gemini, but their responses are cached in `data/llm_cache/`. A fresh clone can rerun these notebooks without an API key as long as the cached responses are present.
 
@@ -167,19 +208,20 @@ python -m pytest tests -v
 
 ## 📝 **License**
 
-Specify how your project can be used by others. Choose an appropriate license and link it here (e.g., MIT, Apache 2.0). Make sure your Challenge Advisor approves of the selected license type. 
-
-**Example:**
-This project is licensed under the MIT License.
+To be confirmed with our Challenge Advisor.
 
 ---
 
-## 📄 **References** (Optional but encouraged)
+## 📄 **References**
 
-Cite relevant papers, articles, or resources that supported your project.
+- NASA, [NPR 7150.2D, *NASA Software Engineering Requirements*](https://nodis3.gsfc.nasa.gov/displayDir.cfm?Internal_ID=N_PR_7150_002D_) (2022).
+- NASA, [Software Engineering Handbook, topic 5.09: SRS - Software Requirements Specification](https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695669/5.09+-+SRS+-+Software+Requirements+Specification) (NASA-HDBK-2203). If the site is unavailable, use the [archived copy](https://web.archive.org/web/20261003160034/https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695669/5.09+-+SRS+-+Software+Requirements+Specification) or `data/sources/swehb_5.09_srs.html`.
+- NASA, *Mars Climate Orbiter Mishap Investigation Board Phase I Report* (1999).
+- Lewis et al., *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* (NeurIPS 2020).
+- Libraries: [LangChain](https://python.langchain.com/), [Chroma](https://www.trychroma.com/), [sentence-transformers](https://www.sbert.net/) (all-MiniLM-L6-v2), [Pydantic](https://docs.pydantic.dev/), [scikit-learn](https://scikit-learn.org/).
 
 ---
 
-## 🙏 **Acknowledgements** (Optional but encouraged)
+## 🙏 **Acknowledgements**
 
-Thank your Challenge Advisor, host company representatives, TA, and others who supported your project.
+Thank you to our Challenge Advisor, Mark Thiessen (NASA), for the output contract, benchmark, and feedback throughout the semester. Thank you also to Dr. Uohna, to our AI Studio coach, Sai Duddu, and to Break Through Tech for the AI Studio program.
